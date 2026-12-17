@@ -37,7 +37,7 @@ services:
     build: ./frontend
     image: ghosted-frontend:1.0
     ports:
-      - "127.0.0.1:8081:80" # the only port opened on the laptop
+      - "127.0.0.1:${FRONTEND_PORT:-8081}:80" # the only port opened; 8081 unless .env says otherwise
     depends_on:
       backend:
         condition: service_healthy
