@@ -146,7 +146,7 @@ WSL stops Ubuntu when no Ubuntu window is open, and the app on port 8083 stops w
 
 | # | Requirement | Tool | Status | Command to demonstrate |
 |---|---|---|---|---|
-| 1 | Version control | Git + GitHub | In progress | `git log --oneline --graph --all` |
+| 1 | Version control | Git + GitHub | Done | `git log --oneline --graph --all` |
 | 2 | Containers and orchestration | Docker, Docker Compose | Runs locally, images not on Docker Hub yet | `docker compose ps` |
 | 3 | Kubernetes, single and multi node | Minikube | Done | `kubectl get nodes,pods -o wide` |
 | 4 | Automation and IaC | Terraform, Ansible | Done | `terraform apply`, `ansible-playbook -i inventory.ini playbook.yml -K` |
