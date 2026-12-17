@@ -33,6 +33,22 @@ You need Docker Desktop. Run these in PowerShell from the project folder.
 To stop it, run `docker compose down`. The data is kept in a volume.
 Adding `-v` to that command deletes the data as well.
 
+## Images on Docker Hub
+
+| Image | Page |
+|---|---|
+| `muneebshoaib16/ghosted-backend:1.0` | https://hub.docker.com/r/muneebshoaib16/ghosted-backend |
+| `muneebshoaib16/ghosted-frontend:1.0` | https://hub.docker.com/r/muneebshoaib16/ghosted-frontend |
+
+To upload a new version, sign in with `docker login`, then name the image and push it:
+
+```powershell
+docker tag ghosted-backend:1.0 muneebshoaib16/ghosted-backend:1.0
+```
+```powershell
+docker push muneebshoaib16/ghosted-backend:1.0
+```
+
 ## Run on Kubernetes (Minikube)
 
 Create `.env` and build the images with Compose first (see above). On a laptop with 16 GB of
@@ -147,7 +163,7 @@ WSL stops Ubuntu when no Ubuntu window is open, and the app on port 8083 stops w
 | # | Requirement | Tool | Status | Command to demonstrate |
 |---|---|---|---|---|
 | 1 | Version control | Git + GitHub | Done | `git log --oneline --graph --all` |
-| 2 | Containers and orchestration | Docker, Docker Compose | Runs locally, images not on Docker Hub yet | `docker compose ps` |
+| 2 | Containers and orchestration | Docker, Docker Compose | Done | `docker compose ps` |
 | 3 | Kubernetes, single and multi node | Minikube | Done | `kubectl get nodes,pods -o wide` |
 | 4 | Automation and IaC | Terraform, Ansible | Done | `terraform apply`, `ansible-playbook -i inventory.ini playbook.yml -K` |
 | 5 | CI/CD | To be decided | Planned | |
