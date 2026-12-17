@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghosted: job application tracker</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Ghosted</h1>
+      <p>Track your applications and see who never replied.</p>
+    </header>
+
+    <section class="stats" aria-label="Summary">
+      <div><strong id="stat-total">–</strong><span>Applications</span></div>
+      <div><strong id="stat-rate">–</strong><span>Reply rate</span></div>
+      <div><strong id="stat-days">–</strong><span>Average days to a reply</span></div>
+      <div class="ghost"><strong id="stat-ghosted">–</strong><span id="ghost-label">Ghosted</span></div>
+    </section>
+
+    <form id="form">
+      <h2 id="form-title">Add an application</h2>
+      <div class="fields">
+        <label>Company <input id="company" maxlength="100" required></label>
+        <label>Role <input id="role" maxlength="100" required></label>
+        <label>Applied on <input id="applied_on" type="date" required></label>
+        <label>Status
+          <select id="status">
+            <option value="Applied">Applied (no reply yet)</option>
+            <option>Interview</option>
+            <option>Offer</option>
+            <option>Rejected</option>
+          </select>
+        </label>
+        <label id="replied-field" hidden>Replied on <input id="replied_on" type="date"></label>
+      </div>
+      <button id="save" type="submit">Add application</button>
+      <button id="cancel" type="button" class="plain" hidden>Cancel</button>
+      <p id="message" role="alert"></p>
+    </form>
+
+    <section>
+      <h2>Your applications</h2>
+      <p id="empty" hidden>No applications yet. Add your first one above.</p>
+      <div class="table-wrap">
+        <table id="table" hidden>
+          <thead>
+            <tr><th>Company</th><th>Role</th><th>Applied</th><th>Replied</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
