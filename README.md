@@ -1,7 +1,8 @@
-# BijliWatch
+# Ghosted
 
-A small web app for logging power outages (load-shedding): which area lost power, when it
-went off, and when it came back. It is the sample application for a DevOps semester project.
+A small web app for tracking job and internship applications. If a company stays silent for
+21 days, the application is marked as **ghosted**, and the app shows your real reply rate.
+It is the sample application for a DevOps semester project.
 
 ## Architecture
 
@@ -25,6 +26,7 @@ Each tier runs in its own container, so each one can be built, replaced and scal
 |---|---|
 | `frontend/` | Web page and its Dockerfile |
 | `backend/` | REST API and its Dockerfile |
+| `db/` | Database table and optional sample data |
 | `k8s/` | Kubernetes manifests |
 | `terraform/` | Infrastructure as code |
 | `ansible/` | Machine configuration playbooks |
