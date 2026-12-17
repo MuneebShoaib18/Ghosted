@@ -1,0 +1,47 @@
+# Starts the whole app with one command: docker compose up -d --build
+name: ghosted
+
+services:
+  db:
+    image: postgres:17-alpine
+    env_file: .env
+    volumes:
+      - db-data:/var/lib/postgresql/data                      # keeps the data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro # creates the table
+      - ./db/sample-data.sql:/sample-data.sql:ro              # only loaded by hand
+    healthcheck:
+      # -h 127.0.0.1 waits for the real server, not the temporary one used during setup
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    image: ghosted-backend:1.0
+    env_file: .env
+    environment:
+      DB_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:5000/api/ready')"]
+      interval: 10s
+      timeout: 8s
+      retries: 5
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: ghosted-frontend:1.0
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8081}:80" # the only port opened; 8081 unless .env says otherwise
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db-data:

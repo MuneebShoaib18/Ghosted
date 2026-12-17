@@ -1,0 +1,10 @@
+# Settings that are not secret. Pods read them as environment variables.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ghosted-config
+data:
+  POSTGRES_DB: ghosted
+  POSTGRES_USER: ghosted
+  DB_HOST: db
+  GHOST_AFTER_DAYS: "21"
