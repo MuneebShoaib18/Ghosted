@@ -1,0 +1,22 @@
+# Lets one command deploy everything: kubectl apply -k .
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - k8s/configmap.yaml
+  - k8s/database.yaml
+  - k8s/backend.yaml
+  - k8s/frontend.yaml
+
+# Builds the Secret from the private .env file, so no password is stored in Git.
+secretGenerator:
+  - name: db-secret
+    envs: [.env]
+
+# Reuses the same table definition as Docker Compose.
+configMapGenerator:
+  - name: db-init
+    files: [db/init.sql]
+
+generatorOptions:
+  disableNameSuffixHash: true
