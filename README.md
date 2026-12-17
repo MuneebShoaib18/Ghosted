@@ -33,6 +33,51 @@ You need Docker Desktop. Run these in PowerShell from the project folder.
 To stop it, run `docker compose down`. The data is kept in a volume.
 Adding `-v` to that command deletes the data as well.
 
+## Run on Kubernetes (Minikube)
+
+Create `.env` and build the images with Compose first (see above). On a laptop with 16 GB of
+RAM, run only one cluster at a time.
+
+1. Start a cluster, with one node or with two:
+   ```powershell
+   minikube start --driver=docker --cpus=2 --memory=2200mb
+   ```
+   ```powershell
+   minikube start -p multinode --nodes 2 --driver=docker --cpus=2 --memory=1900mb
+   ```
+2. Copy the images into it. For two nodes, add `-p multinode` after `minikube`:
+   ```powershell
+   minikube image load ghosted-backend:1.0 ghosted-frontend:1.0
+   ```
+3. Deploy everything and watch the pods start:
+   ```powershell
+   kubectl apply -k .
+   ```
+   ```powershell
+   kubectl get pods -o wide
+   ```
+4. Optional: add the sample applications:
+   ```powershell
+   Get-Content db\sample-data.sql | kubectl exec -i db-0 -- sh -c 'psql -q -U $POSTGRES_USER -d $POSTGRES_DB'
+   ```
+5. Open the app. Keep this terminal open, and add `-p multinode` for two nodes:
+   ```powershell
+   minikube service frontend
+   ```
+
+Switch kubectl between clusters with `kubectl config use-context minikube` or `multinode`.
+Stop a cluster with `minikube stop` or `minikube stop -p multinode`. The data is kept.
+
+### What to show
+
+| Point | Command |
+|---|---|
+| Two nodes | `kubectl get nodes -o wide` |
+| Pods spread across nodes | `kubectl get pods -o wide` |
+| Self-healing with data kept | `kubectl delete pod db-0`, then refresh the page |
+| Scaling | `kubectl scale deploy/backend --replicas=3` |
+| Losing a node | `kubectl drain multinode-m02 --ignore-daemonsets`, then `kubectl uncordon multinode-m02` |
+
 ## Port map
 
 | Service | Container port | Port on the laptop |
@@ -67,7 +112,7 @@ Adding `-v` to that command deletes the data as well.
 |---|---|---|---|---|
 | 1 | Version control | Git + GitHub | In progress | `git log --oneline --graph --all` |
 | 2 | Containers and orchestration | Docker, Docker Compose | Runs locally, images not on Docker Hub yet | `docker compose ps` |
-| 3 | Kubernetes, single and multi node | Minikube | Planned | |
+| 3 | Kubernetes, single and multi node | Minikube | Done | `kubectl get nodes,pods -o wide` |
 | 4 | Automation and IaC | Terraform, Ansible | Planned | |
 | 5 | CI/CD | To be decided | Planned | |
 | 6 | Testing | Selenium | Planned | |
