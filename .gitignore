@@ -1,0 +1,26 @@
+# Secrets: never commit these
+.env
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+.pytest_cache/
+
+# Terraform: downloaded providers and state (state can contain secrets)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Private working notes
+CLAUDE.md
+.claude/

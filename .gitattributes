@@ -1,0 +1,6 @@
+# Store and check out text files with Linux line endings.
+# Windows line endings break shell scripts inside Linux containers.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
