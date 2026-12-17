@@ -1,0 +1,111 @@
+# Turns a plain Ubuntu machine into a Ghosted server.
+# Run it as often as you like: it only changes what is not already correct.
+- name: Set up a Ghosted server
+  hosts: ghosted
+  become: true # run the tasks as administrator
+
+  vars:
+    kubectl_version: v1.37.0
+    minikube_version: v1.39.0
+    app_dir: "/home/{{ app_user }}/devops-project"
+    app_port: 8083
+
+  tasks:
+    # ---------- 1. Docker ----------
+    - name: Install Docker and Docker Compose
+      ansible.builtin.apt:
+        name: [docker.io, docker-compose-v2, docker-buildx]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Start Docker now and at every boot
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Allow the user to run docker without sudo
+      ansible.builtin.user:
+        name: "{{ app_user }}"
+        groups: docker
+        append: true
+
+    # ---------- 2. Kubernetes tools ----------
+    - name: Install kubectl
+      ansible.builtin.get_url:
+        url: "https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/amd64/kubectl"
+        checksum: "sha256:https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/amd64/kubectl.sha256"
+        dest: /usr/local/bin/kubectl
+        mode: "0755"
+        timeout: 120
+      register: kubectl_download
+      until: kubectl_download is succeeded
+      retries: 3 # slow internet: try again before giving up
+
+    - name: Install Minikube
+      ansible.builtin.get_url:
+        url: "https://github.com/kubernetes/minikube/releases/download/{{ minikube_version }}/minikube-linux-amd64"
+        checksum: "sha256:https://github.com/kubernetes/minikube/releases/download/{{ minikube_version }}/minikube-linux-amd64.sha256"
+        dest: /usr/local/bin/minikube
+        mode: "0755"
+        timeout: 120
+      register: minikube_download
+      until: minikube_download is succeeded
+      retries: 3 # slow internet: try again before giving up
+
+    # ---------- 3. The Ghosted app ----------
+    - name: Create the project folder
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: "0755"
+
+    - name: Copy the app files
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../{{ item }}"
+        dest: "{{ app_dir }}/"
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: "0644"
+        directory_mode: "0755"
+      loop:
+        - backend
+        - frontend
+        - db
+        - docker-compose.yml
+      register: app_files
+
+    - name: Create the settings file with a random password (only if it is missing)
+      ansible.builtin.copy:
+        dest: "{{ app_dir }}/.env"
+        content: |
+          POSTGRES_DB=ghosted
+          POSTGRES_USER=ghosted
+          POSTGRES_PASSWORD={{ lookup('ansible.builtin.password', '/dev/null', length=24, chars=['ascii_letters', 'digits']) }}
+          GHOST_AFTER_DAYS=21
+          FRONTEND_PORT={{ app_port }}
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: "0600"
+        force: false
+      no_log: true # keeps the password out of the output
+
+    - name: Build and start the containers
+      community.docker.docker_compose_v2:
+        project_src: "{{ app_dir }}"
+        build: "{{ 'always' if app_files.changed else 'policy' }}"
+        state: present
+      register: compose
+      # Waiting for a health check is not a change, so do not count it as one.
+      changed_when: compose.actions | default([]) | rejectattr('status', 'equalto', 'Waiting') | list | length > 0
+
+    - name: Check that the app answers
+      ansible.builtin.uri:
+        url: "http://localhost:{{ app_port }}/api/ready"
+      register: check
+      until: check.status == 200
+      retries: 10
+      delay: 3
