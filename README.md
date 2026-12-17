@@ -78,11 +78,28 @@ Stop a cluster with `minikube stop` or `minikube stop -p multinode`. The data is
 | Scaling | `kubectl scale deploy/backend --replicas=3` |
 | Losing a node | `kubectl drain multinode-m02 --ignore-daemonsets`, then `kubectl uncordon multinode-m02` |
 
+## Provision with Terraform
+
+Terraform creates its own copy of the app on local Docker: one network, one volume and three
+containers. Build the images with Compose first, then run these from the `terraform` folder:
+
+| Step | Command |
+|---|---|
+| Download the providers (once) | `terraform init` |
+| Show what would change | `terraform plan` |
+| Create everything, then open http://localhost:8082 | `terraform apply` |
+| List what Terraform manages | `terraform state list` |
+| Change a setting | `terraform apply -var="ghost_after_days=10"` |
+| Remove everything, **including this copy's data** | `terraform destroy` |
+
+Terraform generates the database password and keeps it in `terraform.tfstate`, so that file
+must never be committed. Git already ignores it.
+
 ## Port map
 
 | Service | Container port | Port on the laptop |
 |---|---|---|
-| Frontend (nginx) | 80 | 8081 with Compose, 30080 as a Kubernetes NodePort |
+| Frontend (nginx) | 80 | 8081 with Compose, 8082 with Terraform, 30080 as a Kubernetes NodePort |
 | Backend (Flask) | 5000 | not exposed, reached through nginx |
 | PostgreSQL | 5432 | not exposed, internal only |
 
@@ -113,7 +130,7 @@ Stop a cluster with `minikube stop` or `minikube stop -p multinode`. The data is
 | 1 | Version control | Git + GitHub | In progress | `git log --oneline --graph --all` |
 | 2 | Containers and orchestration | Docker, Docker Compose | Runs locally, images not on Docker Hub yet | `docker compose ps` |
 | 3 | Kubernetes, single and multi node | Minikube | Done | `kubectl get nodes,pods -o wide` |
-| 4 | Automation and IaC | Terraform, Ansible | Planned | |
+| 4 | Automation and IaC | Terraform, Ansible | Terraform done, Ansible planned | `terraform plan`, `terraform apply` |
 | 5 | CI/CD | To be decided | Planned | |
 | 6 | Testing | Selenium | Planned | |
 | 7 | Monitoring (bonus) | Prometheus, Grafana | Planned | |
